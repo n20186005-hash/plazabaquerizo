@@ -27,6 +27,7 @@ export const visitLabels = {
   plan: translate("Cómo organizar la visita", "Planning your visit", "游览建议"),
   highlights: translate("Qué distingue este lugar", "What makes this stop distinctive", "景点特色"),
   discover: translate("Historia, detalles y experiencia", "History, details and experience", "历史、建筑与游览体验"),
+  management: translate("Gestión del lugar", "Site management", "管理单位"),
   officialName: translate("Nombre local", "Local name", "当地名称"),
   kind: translate("Tipo de lugar", "Attraction type", "景点类型"),
   city: translate("Ciudad", "City", "城市"),

@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { locale, place } = await getPlace(params);
   const path = nearbyPath(locale, place.slug);
   const description = place.content[locale].intro;
-  const images = [`/nearby/${place.slug}.webp`];
+  const images = place.image ? [`/nearby/${place.slug}.webp`] : [];
   return {
     title: place.names[locale],
     description,
@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function AttractionPage({ params }: PageProps) {
   const { locale, place } = await getPlace(params);
-  const { intro, route, photoHint, question, answer, discovery, lastStep } = place.content[locale];
+  const { intro, route, photoHint, question, answer, discovery, lastStep, plan } = place.content[locale];
   const t = nearbyLabels[locale];
   const map = placeMap(place);
   const city = visitLabels[place.slug === "parque-historico" ? "samborondon" : "guayaquil"][locale];
@@ -56,7 +56,8 @@ export default async function AttractionPage({ params }: PageProps) {
   const schema = {
     "@context": "https://schema.org", "@type": "TouristAttraction", name: place.names[locale],
     alternateName: place.names.es, description: intro, address: place.address,
-    hasMap: map, image: `https://${process.env.CURRENT_SITE_DOMAIN || "plazabaquerizo.com"}${imagePath}`,
+    hasMap: map,
+    ...(place.image && { image: `https://${process.env.CURRENT_SITE_DOMAIN || "plazabaquerizo.com"}${imagePath}` }),
   };
   return (
     <>
@@ -77,10 +78,12 @@ export default async function AttractionPage({ params }: PageProps) {
       <main className="nearby-guide">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
         <section className="hero nearby-hero">
-          <div className="hero-bg nearby-hero-bg">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={imagePath} alt={place.names[locale]} fetchPriority="high" />
-          </div>
+          {place.image && (
+            <div className="hero-bg nearby-hero-bg">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={imagePath} alt={place.names[locale]} fetchPriority="high" />
+            </div>
+          )}
           <div className="hero-texture" />
           <div className="hero-overlay" />
           <div className="hero-content">
@@ -110,7 +113,7 @@ export default async function AttractionPage({ params }: PageProps) {
             <div className="section-divider" />
             <p className="about-text"><strong>{visitLabels.duration[locale]} · {duration}</strong></p>
             <p className="about-text">{visitLabels.excludes[locale]}</p>
-            <p className="about-text">{place.tips[locale]}</p>
+            <p className="about-text" data-visit-plan>{plan}</p>
             {notice?.tip && <p className="about-text">{notice.tip} <a href={notice.source}>{t.source}</a></p>}
           </section>
           <section>
@@ -135,6 +138,10 @@ export default async function AttractionPage({ params }: PageProps) {
               <dt>{visitLabels.city[locale]}</dt><dd>{city}, {visitLabels.area[locale]}</dd>
               <dt>{t.address}</dt><dd lang="es">{place.address}</dd>
               <dt>{visitLabels.duration[locale]}</dt><dd>{duration}</dd>
+              <dt>{t.hours}</dt><dd>{notice?.hours ?? place.hours[locale]}</dd>
+              <dt>{t.fare}</dt><dd>{notice?.fare ?? place.fare[locale]}</dd>
+              <dt>{visitLabels.management[locale]}</dt><dd>{place.management[locale]} <a href={place.source}>{t.source}</a></dd>
+              <dt>{visitLabels.directions[locale]}</dt><dd><a href={directions}>{visitLabels.directionsLink[locale]}</a></dd>
             </dl>
           </section>
           <section>
@@ -180,6 +187,7 @@ export default async function AttractionPage({ params }: PageProps) {
           <section>
             <h2 className="section-title">{t.tips}</h2>
             <div className="section-divider" />
+            {place.tips[locale] !== plan && <p className="about-text">{place.tips[locale]}</p>}
             <h3 className="info-card-title">{t.faq}</h3>
             <details className="info-card"><summary>{question}</summary><p>{answer}</p></details>
           </section>
@@ -187,13 +195,15 @@ export default async function AttractionPage({ params }: PageProps) {
             <h2 className="section-title">{t.photo}</h2>
             <div className="section-divider" />
             <p className="about-text">{photoHint}</p>
-            <figure className="nearby-photo">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={imagePath} alt={place.names[locale]} loading="lazy" />
-              <figcaption className="info-card-note">
-                {t.credit} · <a href={place.image.source}>{place.image.author} / {locale === "zh" ? "维基共享资源" : "Wikimedia Commons"}</a> · <a href={place.image.licenseUrl}>{place.image.license}</a>
-              </figcaption>
-            </figure>
+            {place.image && (
+              <figure className="nearby-photo">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={imagePath} alt={place.names[locale]} loading="lazy" />
+                <figcaption className="info-card-note">
+                  {t.credit} · <a href={place.image.source}>{place.image.author} / {locale === "zh" ? "维基共享资源" : "Wikimedia Commons"}</a> · <a href={place.image.licenseUrl}>{place.image.license}</a>
+                </figcaption>
+              </figure>
+            )}
           </section>
           <section>
             <h2 className="section-title">{t.lodging}</h2>
